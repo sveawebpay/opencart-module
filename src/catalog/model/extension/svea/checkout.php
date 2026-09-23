@@ -245,7 +245,7 @@ class ModelExtensionSveaCheckout extends Model
 
         $data = array();
 
-        $is_company = $response['customer']['iscompany'];
+        $is_company = !empty($response['customer']['iscompany']) ? true : false;
 
         if (isset($response['phonenumber'])) {
             $data['telephone'] = $this->db->escape($response['phonenumber']);

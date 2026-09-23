@@ -169,7 +169,7 @@ class ControllerExtensionSveaSuccess extends Controller
 
         if (isset($response['merchantdata'])) {
             $merchantData = json_decode($response['merchantdata']);
-            if ($merchantData->newsletter == "true") {
+            if (isset($merchantData->newsletter) && $merchantData->newsletter == "true") {
                 $newsletterConsent = true;
             } else {
                 $newsletterConsent = false;
