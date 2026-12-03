@@ -7,7 +7,7 @@ namespace Composer\Autoload;
 class ComposerStaticInit34a6ba304e87666b2bd112e79416bc25
 {
     public static $prefixLengthsPsr4 = array (
-        'S' => 
+        'S' =>
         array (
             'Svea\\WebPay\\' => 12,
             'Svea\\Checkout\\' => 14,
@@ -15,12 +15,12 @@ class ComposerStaticInit34a6ba304e87666b2bd112e79416bc25
     );
 
     public static $prefixDirsPsr4 = array (
-        'Svea\\WebPay\\' => 
+        'Svea\\WebPay\\' =>
         array (
             0 => __DIR__ . '/../../..' . '/sveaekonomi/webpay/src',
             1 => __DIR__ . '/..' . '/sveaekonomi/webpay/src',
         ),
-        'Svea\\Checkout\\' => 
+        'Svea\\Checkout\\' =>
         array (
             0 => __DIR__ . '/../../..' . '/sveaekonomi/checkout/src',
             1 => __DIR__ . '/..' . '/sveaekonomi/checkout/src',

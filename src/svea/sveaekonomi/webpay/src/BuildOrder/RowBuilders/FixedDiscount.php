@@ -29,6 +29,11 @@ class FixedDiscount
      */
     public $description;
 
+	/**
+	 * @var float $amount
+	 */
+	public $amount;
+
     /**
      * @var float $amountIncVat
      */
@@ -48,6 +53,11 @@ class FixedDiscount
      * @var string $temporaryReference - Option parameter.
      */
     public $temporaryReference;
+
+    /**
+     * @var string|null $rowType - The type of row to be created.
+     */
+    public $rowType = null;
 
     /**
      * Optional

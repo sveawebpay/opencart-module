@@ -52,6 +52,26 @@ class WebServiceOrderValidator extends OrderValidator
             $this->errors["Wrong customer type"] = "PaymentPlanPayment not allowed for Company customer.";
         }
 
+        // If confirmation url is set, rejection url must also be set
+        if ($order->identificationConfirmationUrl) {
+            if (empty($order->identificationRejectionUrl)) {
+                $this->errors['Missing rejection URL'] = "The rejection url is not set";
+            }
+            if (!$this->validUrl($order->identificationConfirmationUrl)) {
+                $this->errors['Confirmation URL not valid'] = "The confirmation url is not valid.";
+            }
+        }
+
+        // If rejection url is set, confirmation url must also be set
+        if ($order->identificationRejectionUrl) {
+            if (empty($order->identificationConfirmationUrl)) {
+                $this->errors['Missing confirmation URL'] = "The confirmation url is not set";
+            }
+            if (!$this->validUrl($order->identificationRejectionUrl)) {
+                $this->errors['Rejection URL not valid'] = "The rejection url is not valid.";
+            }
+        }
+
         if (isset($order->countryCode)) {
             if ($order->countryCode == "SE"
                 || $order->countryCode == "NO"

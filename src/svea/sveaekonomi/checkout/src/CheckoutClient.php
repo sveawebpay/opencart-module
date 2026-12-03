@@ -25,6 +25,8 @@
  */
 namespace Svea\Checkout;
 
+use Indeed\Uap\PreviousRanks;
+use Opis\JsonSchema\Variables\RefVariablesContainer;
 use Svea\Checkout\Implementation\ImplementationInterface;
 use Svea\Checkout\Transport\Connector;
 use Svea\Checkout\Implementation\ImplementationFactory;
@@ -62,7 +64,25 @@ class CheckoutClient
      */
     public function create(array $data)
     {
-        return $this->executeAction(ImplementationFactory::returnCreateOrderClass($this->connector), $data);
+        if (isset($data['Token'])) {
+            $class = ImplementationFactory::returnCreateTokenOrderClass($this->connector);
+        } else {
+            $class = ImplementationFactory::returnCreateOrderClass($this->connector);
+        }
+
+        return $this->executeAction($class, $data);
+    }
+
+    /**
+     * Change payment method for existing Svea Checkout order.
+     *
+     * @param array $data
+     * @return mixed
+     */
+    public function changePaymentMethod( array $data )
+    {
+        return $this->executeAction(ImplementationFactory::returnChangePaymentMethodClass($this->connector), $data);
+        
     }
 
     /**
@@ -84,7 +104,34 @@ class CheckoutClient
      */
     public function get($data)
     {
-        return $this->executeAction(ImplementationFactory::returnGetOrderClass($this->connector), $data);
+        if (!empty($data['Token'])) {
+            $class = ImplementationFactory::returnGetTokenOrderClass($this->connector);
+        } else {
+            $class = ImplementationFactory::returnGetOrderClass($this->connector);
+        }
+
+        return $this->executeAction($class, $data);
+    }
+    
+    /**
+     * Return a token
+     *
+     * @param array $data
+     * @return mixed
+     */
+    public function getToken($data)
+    {
+        return $this->executeAction(ImplementationFactory::returnGetTokenClass($this->connector), $data);
+    }
+
+    /**
+     * Update token
+     *
+     * @param array $data
+     * @return mixed
+     */
+    public function updateToken($data) {
+        return $this->executeAction(ImplementationFactory::returnupdateTokenClass($this->connector), $data);
     }
 
     /**

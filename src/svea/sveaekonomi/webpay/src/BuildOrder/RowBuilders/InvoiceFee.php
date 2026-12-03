@@ -50,6 +50,16 @@ class InvoiceFee
     public $temporaryReference;
 
     /**
+     * @var string|null $rowType - Optional type of row name
+     */
+    public $rowType = "InvoiceFee";
+
+	/**
+	 * @var string $name
+	 */
+	public $name;
+
+    /**
      * InvoiceFee constructor.
      */
     function __construct()
