@@ -150,9 +150,9 @@ class ControllerExtensionSveaSuccess extends Controller
 
     private function updateOrders($response)
     {
-        $this->updateCheckoutOrder($response);
-
         $this->updateOrder($response);
+
+        $this->updateCheckoutOrder($response);
     }
 
     private function updateOrder($response)

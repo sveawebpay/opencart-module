@@ -2,6 +2,8 @@
 
 class ModelExtensionSveaCheckout extends Model
 {
+    const INVOICE_FEE_ARTICLE_NUMBER = '6eaceaec-fffc-41ad-8095-c21de609bcfd';
+
     public function getCheckoutProducts($order_id)
     {
         $order_id = (int)$order_id;
@@ -442,9 +444,58 @@ class ModelExtensionSveaCheckout extends Model
         $currentOpencartOrderStatus = $this->db->query("SELECT order_status_id FROM `" . DB_PREFIX . "order` WHERE order_id = '" . $this->db->escape((int)$order_id) . "'")->row;
 
         if ($currentOpencartOrderStatus['order_status_id'] == 0 && $opencartOrderStatusIdFromSveaResponse == $this->config->get('config_order_status_id')) {
+            if (!$this->isPaidInFull($order_id, $response)) {
+                $this->log->write('Svea: Checkout order ' . $module_sco_order_id . ' does not match the total of order ' . $order_id . '. The order was not confirmed.');
+
+                if ($this->config->get('config_fraud_status_id')) {
+                    $this->model_checkout_order->addOrderHistory($order_id, $this->config->get('config_fraud_status_id'), $comment . '. The paid amount does not match the order total.', false);
+                }
+
+                return false;
+            }
+
             $this->model_checkout_order->addOrderHistory($order_id, $opencartOrderStatusIdFromSveaResponse, $comment, false);
         }
         return true;
+    }
+
+    /**
+     * Check that the Svea Checkout order covers the OpenCart order total, excluding the Svea invoice fee.
+     * Svea returns prices, quantities and percentages in minor units.
+     *
+     * @param int $order_id
+     * @param array $response
+     * @return bool
+     */
+    private function isPaidInFull($order_id, $response)
+    {
+        $order = $this->db->query("SELECT total, currency_code, currency_value FROM `" . DB_PREFIX . "order` WHERE order_id = '" . (int)$order_id . "'")->row;
+
+        if (empty($order) || !isset($response['currency'], $response['cart']['items']) || !is_array($response['cart']['items'])) {
+            return false;
+        }
+
+        if (strtoupper($response['currency']) != strtoupper($order['currency_code'])) {
+            return false;
+        }
+
+        $paid = 0;
+
+        foreach ($response['cart']['items'] as $row) {
+            if ($row['articlenumber'] == self::INVOICE_FEE_ARTICLE_NUMBER) {
+                continue;
+            }
+
+            $discount_percent = isset($row['discountpercent']) ? $row['discountpercent'] / 10000 : 0;
+            $discount_amount = isset($row['discountamount']) ? $row['discountamount'] : 0;
+
+            $paid += ($row['unitprice'] * $row['quantity'] / 100 * (1 - $discount_percent) - $discount_amount) / 100;
+        }
+
+        $currency_value = $order['currency_value'] > 0 ? (float)$order['currency_value'] : 1;
+        $total = $order['total'] * $currency_value;
+
+        return abs($total - $paid) <= max(1, $total * 0.01);
     }
 
     private function getOrderStatusIdFromResponse($response)
@@ -518,7 +569,7 @@ class ModelExtensionSveaCheckout extends Model
             $totals = $this->db->query("SELECT * FROM `" . DB_PREFIX . "order_total` WHERE order_id = '" . (int)$data['clientordernumber'] . "' ORDER BY sort_order");
 
             foreach ($data['cart']['items'] as $order_row) {
-                if ($order_row['articlenumber'] == "6eaceaec-fffc-41ad-8095-c21de609bcfd") {
+                if ($order_row['articlenumber'] == self::INVOICE_FEE_ARTICLE_NUMBER) {
                     if (is_array($totals->rows) || is_object($totals->rows)) {
                         foreach ($totals->rows as $total) {
                             if ($total['code'] == 'sco_invoice_fee') {
