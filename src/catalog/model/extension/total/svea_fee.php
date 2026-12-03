@@ -44,7 +44,7 @@ class ModelExtensionTotalSveaFee extends Model
             }
 
             // Get svea_fee config settings for country
-            $svea_fee_fee          = $this->config->get($this->totalString . 'svea_fee_fee' . "_" . $country);
+            $svea_fee_fee          = (float)$this->config->get($this->totalString . 'svea_fee_fee' . "_" . $country);
             $svea_fee_sort_order   = $this->config->get($this->totalString . 'svea_fee_sort_order' . "_" . $country);
             $svea_fee_tax_class_id = $this->config->get($this->totalString . 'svea_fee_tax_class' . "_" . $country);
             $svea_fee_status       = $this->config->get($this->totalString . 'svea_fee_status' . "_" . $country);
