@@ -563,43 +563,71 @@ class ModelExtensionSveaCheckout extends Model
         return true;
     }
 
+    /**
+     * Add the Svea invoice fee to the order totals. Svea returns the fee in minor units of the order currency,
+     * while OpenCart stores totals in the default currency.
+     *
+     * @param array $data
+     * @return bool
+     */
     public function addInvoiceFee($data)
     {
-        if (is_array($data['cart']['items']) || is_object($data['cart']['items'])) {
-            $totals = $this->db->query("SELECT * FROM `" . DB_PREFIX . "order_total` WHERE order_id = '" . (int)$data['clientordernumber'] . "' ORDER BY sort_order");
+        if (empty($data['cart']['items']) || !is_array($data['cart']['items'])) {
+            return false;
+        }
 
-            foreach ($data['cart']['items'] as $order_row) {
-                if ($order_row['articlenumber'] == self::INVOICE_FEE_ARTICLE_NUMBER) {
-                    if (is_array($totals->rows) || is_object($totals->rows)) {
-                        foreach ($totals->rows as $total) {
-                            if ($total['code'] == 'sco_invoice_fee') {
-                                return true; // Invoice fee already added
-                            }
-                        }
-                    }
+        $order_id = (int)$data['clientordernumber'];
 
-                    if (is_array($totals->rows) || is_object($totals->rows)) {
-                        foreach ($totals->rows as $total) {
-                            if ($total['code'] == 'tax') {
-                                $this->load->language('extension/module/sco');
+        foreach ($data['cart']['items'] as $order_row) {
+            if ($order_row['articlenumber'] != self::INVOICE_FEE_ARTICLE_NUMBER) {
+                continue;
+            }
 
-                                $invoice_fee_name = !empty($order_row['name']) ? $order_row['name'] : $this->language->get('sco_invoice_fee');
-                                $total['value'] = $total['value'] + $order_row['unitprice'] - ($order_row['unitprice'] / ((100 + $order_row['vatpercent']) / 100));
+            $totals = $this->db->query("SELECT * FROM `" . DB_PREFIX . "order_total` WHERE order_id = '" . $order_id . "' ORDER BY sort_order");
 
-                                $this->db->query("UPDATE " . DB_PREFIX . "order_total SET value = '" . (float)$total['value'] . "' WHERE " . "order_total_id = " . (int)$total['order_total_id']); // Update tax
-                                $this->db->query("INSERT INTO " . DB_PREFIX . "order_total SET order_id = '" . (int)$data['clientordernumber'] . "', code = '" . $this->db->escape("sco_invoice_fee") . "', title = '" . $this->db->escape($invoice_fee_name) . "', `value` = '" . ($order_row['unitprice'] / ((100 + $order_row['vatpercent']) / 100)) . "', sort_order = '" . (int)($total['sort_order'] - 1) . "'");
-                            } elseif ($total['code'] == 'total') {
-                                $total['value'] = $total['value'] + $order_row['unitprice'];
+            $tax_total = null;
+            $order_total = null;
 
-                                $this->db->query("UPDATE " . DB_PREFIX . "order_total SET value = '" . (float)$total['value'] . "' WHERE " . "order_total_id = " . (int)$total['order_total_id']);
-                                $this->db->query("UPDATE " . DB_PREFIX . "order SET total = '" . (float)$total['value'] . "' WHERE " . "order_id = " . (int)$data['clientordernumber']);
-                                return true;
-                            }
-                        }
-                    }
+            foreach ($totals->rows as $total) {
+                if ($total['code'] == 'sco_invoice_fee') {
+                    return true;
+                }
+
+                if ($total['code'] == 'tax' && $tax_total === null) {
+                    $tax_total = $total;
+                } elseif ($total['code'] == 'total') {
+                    $order_total = $total;
                 }
             }
+
+            if ($order_total === null) {
+                return false;
+            }
+
+            $order = $this->db->query("SELECT currency_value FROM `" . DB_PREFIX . "order` WHERE order_id = '" . $order_id . "'")->row;
+            $currency_value = !empty($order['currency_value']) && $order['currency_value'] > 0 ? (float)$order['currency_value'] : 1;
+
+            $quantity = isset($order_row['quantity']) ? $order_row['quantity'] / 100 : 1;
+            $fee = $order_row['unitprice'] / 100 * $quantity / $currency_value;
+            $fee_ex_vat = $fee / (1 + $order_row['vatpercent'] / 10000);
+
+            $this->load->language('extension/module/sco');
+
+            $invoice_fee_name = !empty($order_row['name']) ? $order_row['name'] : $this->language->get('sco_invoice_fee');
+            $sort_order = $tax_total !== null ? $tax_total['sort_order'] - 1 : $order_total['sort_order'] - 1;
+
+            $this->db->query("INSERT INTO `" . DB_PREFIX . "order_total` SET order_id = '" . $order_id . "', code = 'sco_invoice_fee', title = '" . $this->db->escape($invoice_fee_name) . "', `value` = '" . (float)($tax_total !== null ? $fee_ex_vat : $fee) . "', sort_order = '" . (int)$sort_order . "'");
+
+            if ($tax_total !== null) {
+                $this->db->query("UPDATE `" . DB_PREFIX . "order_total` SET value = '" . (float)($tax_total['value'] + $fee - $fee_ex_vat) . "' WHERE order_total_id = '" . (int)$tax_total['order_total_id'] . "'");
+            }
+
+            $this->db->query("UPDATE `" . DB_PREFIX . "order_total` SET value = '" . (float)($order_total['value'] + $fee) . "' WHERE order_total_id = '" . (int)$order_total['order_total_id'] . "'");
+            $this->db->query("UPDATE `" . DB_PREFIX . "order` SET total = '" . (float)($order_total['value'] + $fee) . "' WHERE order_id = '" . $order_id . "'");
+
+            return true;
         }
+
         return false;
     }
 
