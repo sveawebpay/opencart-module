@@ -86,7 +86,7 @@ class ControllerExtensionSveaShipping extends Controller
                 $json['methods'][] = array(
                     'id'       => $quote['code'],
                     'name'     => $name,
-                    'selected' => (isset($this->session->data['shipping_method']) && $this->session->data['shipping_method']['code'] == $quote['code']) ? 1 : 0,
+                    'selected' => (isset($this->session->data['shipping_method']['code']) && $this->session->data['shipping_method']['code'] == $quote['code']) ? 1 : 0,
                 );
             }
         }

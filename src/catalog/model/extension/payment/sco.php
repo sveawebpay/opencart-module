@@ -23,9 +23,7 @@ class ModelExtensionPaymentSco extends Model
             return $method_data;
         }
 
-        $request = isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : null;
-
-        if (strpos($request, 'api/payment')!==false) {
+        if (isset($_SERVER['REQUEST_URI']) && strpos($_SERVER['REQUEST_URI'], 'api/payment')!==false) {
             $method_data = array(
                 'code'       => 'sco',
                 'title'      => $this->language->get('text_title'),

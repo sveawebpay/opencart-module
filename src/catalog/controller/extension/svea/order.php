@@ -371,17 +371,17 @@ class ControllerExtensionSveaOrder extends Controller
         }
 
         $orderData = $this->getScoOrderData($checkoutOrderId, $countryCode);
-        $orderRows = $orderData['OrderRows'];
-        $deliveries = $orderData['Deliveries'];
+        $orderRows = isset($orderData['OrderRows']) && is_array($orderData['OrderRows']) ? $orderData['OrderRows'] : array();
+        $deliveries = isset($orderData['Deliveries']) && is_array($orderData['Deliveries']) ? $orderData['Deliveries'] : array();
         if (count($orderRows) === 0 && count($deliveries) === 1) {
             $delivery = $deliveries[0];
-            $deliveryActions = $delivery['Actions'];
-            $deliveryRows = $delivery['OrderRows'];
-            $deliveryCredits = $delivery['Credits'];
+            $deliveryActions = isset($delivery['Actions']) && is_array($delivery['Actions']) ? $delivery['Actions'] : array();
+            $deliveryRows = isset($delivery['OrderRows']) && is_array($delivery['OrderRows']) ? $delivery['OrderRows'] : array();
+            $deliveryCredits = isset($delivery['Credits']) && is_array($delivery['Credits']) ? $delivery['Credits'] : array();
             if (in_array($actionType, $deliveryActions) === true && count($deliveryRows) > 0 && empty($deliveryCredits)) {
                 if ($actionType === 'CanCreditOrderRows') {
                     foreach ($deliveryRows as $delivery_row) {
-                        $row_actions = $delivery_row['Actions'];
+                        $row_actions = isset($delivery_row['Actions']) && is_array($delivery_row['Actions']) ? $delivery_row['Actions'] : array();
                         if (in_array('CanCreditRow', $row_actions) !== true) {
                             return false;
                         }
@@ -417,7 +417,7 @@ class ControllerExtensionSveaOrder extends Controller
         } else {
             $response = $this->getScoOrderData($sveaOrderId, $countryCode);
 
-            if (isset($response['Id'])) {
+            if (isset($response['Id'], $response['Deliveries'][0]['OrderRows']) && is_array($response['Deliveries'][0]['OrderRows'])) {
                 $rows = array();
                 $delivery = $response['Deliveries'][0];
                 $deliveryRows = $delivery['OrderRows'];
@@ -444,9 +444,9 @@ class ControllerExtensionSveaOrder extends Controller
     public function getDeliveryAmount($checkoutOrderId, $countryCode)
     {
         $orderData = $this->getScoOrderData($checkoutOrderId, $countryCode);
-        $deliveries = $orderData['Deliveries'];
+        $deliveries = isset($orderData['Deliveries']) && is_array($orderData['Deliveries']) ? $orderData['Deliveries'] : array();
 
-        return $deliveries[0]['DeliveryAmount'];
+        return isset($deliveries[0]['DeliveryAmount']) ? $deliveries[0]['DeliveryAmount'] : 0;
     }
 
     public function queryOrderStatus($config, $paymentMethod, $sveaOrderId, $countryCode)
@@ -480,9 +480,10 @@ class ControllerExtensionSveaOrder extends Controller
         } else {
             $response = $this->getScoOrderData($sveaOrderId, $countryCode);
 
-            $status = strtoupper($response['OrderStatus']);
+            $status = isset($response['OrderStatus']) ? strtoupper($response['OrderStatus']) : 'ERROR';
             if ($status == "DELIVERED") {
-                foreach ($response['Actions'] as $action) {
+                $actions = isset($response['Actions']) && is_array($response['Actions']) ? $response['Actions'] : array();
+                foreach ($actions as $action) {
                     if ($action == "CanCancelOrder") {
                         $status = "OPEN";
                     } elseif ($action == "CanCancelAmount") {
@@ -518,13 +519,16 @@ class ControllerExtensionSveaOrder extends Controller
 
         // Fallback module if settings haven't been updated since after version 4.10.1
         if ($deliverStatuses == null && $creditStatuses == null) {
-            foreach ($this->config->get('config_complete_status') as $deliverGroupStatus) {
+            $completeStatuses = $this->config->get('config_complete_status');
+            $processingStatuses = $this->config->get('config_processing_status');
+
+            foreach (is_array($completeStatuses) ? $completeStatuses : array() as $deliverGroupStatus) {
                 if ($deliverGroupStatus == $status) {
                     return "deliver";
                 }
             }
 
-            foreach ($this->config->get('config_processing_status') as $processingGroupStatus) {
+            foreach (is_array($processingStatuses) ? $processingStatuses : array() as $processingGroupStatus) {
                 if ($processingGroupStatus == $status) {
                     return "nop";
                 }
@@ -537,7 +541,7 @@ class ControllerExtensionSveaOrder extends Controller
             return "credit"; // If we haven't returned in any previous statement we assume that the user wants to credit this order
         }
 
-        if ($deliverStatuses != null) {
+        if (is_array($deliverStatuses)) {
             foreach ($deliverStatuses as $deliverStatus) {
                 if ($deliverStatus == $status) {
                     return "deliver";
@@ -545,7 +549,7 @@ class ControllerExtensionSveaOrder extends Controller
             }
         }
 
-        if ($creditStatuses != null) {
+        if (is_array($creditStatuses)) {
             foreach ($creditStatuses as $creditStatus) {
                 if ($creditStatus == $status) {
                     return "credit";
@@ -562,7 +566,7 @@ class ControllerExtensionSveaOrder extends Controller
 
             $scoOrder = $this->model_extension_svea_checkout->getCheckoutOrder($opencartOrderId);
 
-            if ($scoOrder != null || isset($scoOrder['checkout_id'])) {
+            if (isset($scoOrder['checkout_id'])) {
                 return (int)$scoOrder['checkout_id'];
             } else {
                 return 0; // We couldn't find the checkoutOrderId even though the payment code was sco
@@ -605,7 +609,7 @@ class ControllerExtensionSveaOrder extends Controller
             $commentHistoryArray = $this->model_extension_svea_order->getOrderHistoryComment($this->request->get['order_id']);
 
             foreach ($commentHistoryArray->rows as $comment) {
-                if (strpos($comment['comment'], 'Svea invoiceId', 0) == true || strpos($comment['comment'], 'Svea contractNumber', 0) == true || strpos($comment['comment'], 'Svea transactionId', 0) == true) {
+                if (strpos($comment['comment'], 'Svea invoiceId', 0) !== false || strpos($comment['comment'], 'Svea contractNumber', 0) !== false || strpos($comment['comment'], 'Svea transactionId', 0) !== false) {
                     preg_match_all('/\d+/', $comment['comment'], $deliverId);
                 }
             }
