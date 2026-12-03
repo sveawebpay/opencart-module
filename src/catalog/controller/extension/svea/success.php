@@ -29,7 +29,7 @@ class ControllerExtensionSveaSuccess extends Controller
         $order_id = !empty($_GET['order_id']) ? $_GET['order_id'] : null;
         $hash = !empty($_GET['hash']) ? $_GET['hash'] : null;
 
-        if ($test_mode) {
+        if ($test_mode && $order_id) {
             $order_id = str_replace(hash('crc32', HTTPS_SERVER), '', $order_id);
         }
 

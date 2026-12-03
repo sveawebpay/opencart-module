@@ -38,7 +38,7 @@ class ControllerExtensionSveaOrder extends Controller
 
             $orderInfo = $this->model_checkout_order->getOrder($orderId);
 
-            if (strpos($orderInfo['payment_code'], "svea_") !== false || strpos($orderInfo['payment_code'], "sco") !== false) {
+            if (!empty($orderInfo['payment_code']) && (strpos($orderInfo['payment_code'], "svea_") !== false || strpos($orderInfo['payment_code'], "sco") !== false)) {
                 $this->load->model('extension/svea/order');
 
                 $sveaOrderId = $this->getSveaOrderId($orderInfo['payment_code'], $orderInfo['order_id']);

@@ -65,9 +65,9 @@ class OpencartSveaCheckoutConfigTest implements \Svea\WebPay\Config\Configuratio
 
         if(VERSION < 3.0)
         {
-            if($this->config->config->get($this->moduleString . 'sco_checkout_test_merchant_id_' . strtolower($country)) !== NULL)
+            if($this->config->config->get($this->moduleString . 'sco_checkout_test_merchant_id_' . strtolower((string)$country)) !== NULL)
             {
-                return $this->config->config->get($this->moduleString . 'sco_checkout_test_merchant_id_' . strtolower($country));
+                return $this->config->config->get($this->moduleString . 'sco_checkout_test_merchant_id_' . strtolower((string)$country));
             }
             else
             {
@@ -76,15 +76,15 @@ class OpencartSveaCheckoutConfigTest implements \Svea\WebPay\Config\Configuratio
                 $country_id = $this->config->config->get($this->moduleString . 'sco_checkout_default_country_id');
                 $country = $this->config->model_localisation_country->getCountry($country_id);
 
-                return $this->config->config->get($this->moduleString . 'sco_checkout_test_merchant_id_' . strtolower($country['iso_code_2']));
+                return $this->config->config->get($this->moduleString . 'sco_checkout_test_merchant_id_' . strtolower((string)$country['iso_code_2']));
             }
         }
         else
         {
             $this->config->load->model('setting/setting');
-            if ($this->config->model_setting_setting->getSettingValue($this->moduleString . 'sco_checkout_test_merchant_id_' . strtolower($country)) !== NULL)
+            if ($this->config->model_setting_setting->getSettingValue($this->moduleString . 'sco_checkout_test_merchant_id_' . strtolower((string)$country)) !== NULL)
             {
-                return $this->config->model_setting_setting->getSettingValue($this->moduleString . 'sco_checkout_test_merchant_id_' . strtolower($country));
+                return $this->config->model_setting_setting->getSettingValue($this->moduleString . 'sco_checkout_test_merchant_id_' . strtolower((string)$country));
             }
             else
             {
@@ -93,7 +93,7 @@ class OpencartSveaCheckoutConfigTest implements \Svea\WebPay\Config\Configuratio
                 $country_id = $this->config->config->get($this->moduleString . 'sco_checkout_default_country_id');
                 $country = $this->config->model_localisation_country->getCountry($country_id);
 
-                return $this->config->config->get($this->moduleString . 'sco_checkout_test_merchant_id_' . strtolower($country['iso_code_2']));
+                return $this->config->config->get($this->moduleString . 'sco_checkout_test_merchant_id_' . strtolower((string)$country['iso_code_2']));
             }
         }
     }
@@ -103,9 +103,9 @@ class OpencartSveaCheckoutConfigTest implements \Svea\WebPay\Config\Configuratio
         $this->setVersionStrings();
         if(VERSION < 3.0)
         {
-            if($this->config->config->get($this->moduleString . 'sco_checkout_test_secret_word_' . strtolower($country)) !== NULL)
+            if($this->config->config->get($this->moduleString . 'sco_checkout_test_secret_word_' . strtolower((string)$country)) !== NULL)
             {
-                return $this->config->config->get($this->moduleString . 'sco_checkout_test_secret_word_' . strtolower($country));
+                return $this->config->config->get($this->moduleString . 'sco_checkout_test_secret_word_' . strtolower((string)$country));
             }
             else
             {
@@ -114,15 +114,15 @@ class OpencartSveaCheckoutConfigTest implements \Svea\WebPay\Config\Configuratio
                 $country_id = $this->config->config->get($this->moduleString . 'sco_checkout_default_country_id');
                 $country = $this->config->model_localisation_country->getCountry($country_id);
 
-                return $this->config->config->get($this->moduleString . 'sco_checkout_test_secret_word_' . strtolower($country['iso_code_2']));
+                return $this->config->config->get($this->moduleString . 'sco_checkout_test_secret_word_' . strtolower((string)$country['iso_code_2']));
             }
         }
         else
         {
             $this->config->load->model('setting/setting');
-            if ($this->config->model_setting_setting->getSettingValue($this->moduleString . 'sco_checkout_test_secret_word_' . strtolower($country)) !== NULL)
+            if ($this->config->model_setting_setting->getSettingValue($this->moduleString . 'sco_checkout_test_secret_word_' . strtolower((string)$country)) !== NULL)
             {
-                return $this->config->model_setting_setting->getSettingValue($this->moduleString . 'sco_checkout_test_secret_word_' . strtolower($country));
+                return $this->config->model_setting_setting->getSettingValue($this->moduleString . 'sco_checkout_test_secret_word_' . strtolower((string)$country));
             }
             else
             {
@@ -131,7 +131,7 @@ class OpencartSveaCheckoutConfigTest implements \Svea\WebPay\Config\Configuratio
                 $country_id = $this->config->config->get($this->moduleString . 'sco_checkout_default_country_id');
                 $country = $this->config->model_localisation_country->getCountry($country_id);
 
-                return $this->config->config->get($this->moduleString . 'sco_checkout_test_secret_word_' . strtolower($country['iso_code_2']));
+                return $this->config->config->get($this->moduleString . 'sco_checkout_test_secret_word_' . strtolower((string)$country['iso_code_2']));
             }
         }
     }

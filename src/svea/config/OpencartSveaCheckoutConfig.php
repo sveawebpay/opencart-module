@@ -64,9 +64,9 @@ class OpencartSveaCheckoutConfig implements \Svea\WebPay\Config\ConfigurationPro
         $this->setVersionStrings();
         if(VERSION < 3.0)
         {
-            if($this->config->config->get($this->moduleString . 'sco_checkout_merchant_id_' . strtolower($countryCode)) !== NULL)
+            if($this->config->config->get($this->moduleString . 'sco_checkout_merchant_id_' . strtolower((string)$countryCode)) !== NULL)
             {
-                return $this->config->config->get($this->moduleString . 'sco_checkout_merchant_id_' . strtolower($countryCode));
+                return $this->config->config->get($this->moduleString . 'sco_checkout_merchant_id_' . strtolower((string)$countryCode));
             }
             else
             {
@@ -75,8 +75,8 @@ class OpencartSveaCheckoutConfig implements \Svea\WebPay\Config\ConfigurationPro
         }
         else {
             $this->config->load->model('setting/setting');
-            if ($this->config->model_setting_setting->getSettingValue($this->moduleString . 'sco_checkout_merchant_id_' . strtolower($countryCode)) !== NULL) {
-                return $this->config->model_setting_setting->getSettingValue($this->moduleString . 'sco_checkout_merchant_id_' . strtolower($countryCode));
+            if ($this->config->model_setting_setting->getSettingValue($this->moduleString . 'sco_checkout_merchant_id_' . strtolower((string)$countryCode)) !== NULL) {
+                return $this->config->model_setting_setting->getSettingValue($this->moduleString . 'sco_checkout_merchant_id_' . strtolower((string)$countryCode));
             } else {
                 throw new Exception('Could not fetch Merchant Id. CountryCode: ' . $countryCode . ' Environment: Prod');
             }
@@ -88,9 +88,9 @@ class OpencartSveaCheckoutConfig implements \Svea\WebPay\Config\ConfigurationPro
         $this->setVersionStrings();
         if(VERSION < 3.0)
         {
-            if($this->config->config->get($this->moduleString . 'sco_checkout_secret_word_' . strtolower($countryCode)) !== NULL)
+            if($this->config->config->get($this->moduleString . 'sco_checkout_secret_word_' . strtolower((string)$countryCode)) !== NULL)
             {
-                return $this->config->config->get($this->moduleString . 'sco_checkout_secret_word_' . strtolower($countryCode));
+                return $this->config->config->get($this->moduleString . 'sco_checkout_secret_word_' . strtolower((string)$countryCode));
             }
             else
             {
@@ -99,15 +99,15 @@ class OpencartSveaCheckoutConfig implements \Svea\WebPay\Config\ConfigurationPro
                 $country_id = $this->config->config->get($this->moduleString . 'sco_checkout_default_country_id');
                 $country = $this->config->model_localisation_country->getCountry($country_id);
 
-                return $this->config->config->get($this->moduleString . 'sco_checkout_secret_word_' . strtolower($country['iso_code_2']));
+                return $this->config->config->get($this->moduleString . 'sco_checkout_secret_word_' . strtolower((string)$country['iso_code_2']));
             }
         }
         else
         {
             $this->config->load->model('setting/setting');
-            if($this->config->model_setting_setting->getSettingValue($this->moduleString . 'sco_checkout_secret_word_' . strtolower($countryCode)) !== NULL)
+            if($this->config->model_setting_setting->getSettingValue($this->moduleString . 'sco_checkout_secret_word_' . strtolower((string)$countryCode)) !== NULL)
             {
-                return $this->config->model_setting_setting->getSettingValue($this->moduleString . 'sco_checkout_secret_word_' . strtolower($countryCode));
+                return $this->config->model_setting_setting->getSettingValue($this->moduleString . 'sco_checkout_secret_word_' . strtolower((string)$countryCode));
             }
             else
             {
@@ -116,7 +116,7 @@ class OpencartSveaCheckoutConfig implements \Svea\WebPay\Config\ConfigurationPro
                 $country_id = $this->config->config->get($this->moduleString . 'sco_checkout_default_country_id');
                 $country = $this->config->model_localisation_country->getCountry($country_id);
 
-                return $this->config->config->get($this->moduleString . 'sco_checkout_secret_word_' . strtolower($country['iso_code_2']));
+                return $this->config->config->get($this->moduleString . 'sco_checkout_secret_word_' . strtolower((string)$country['iso_code_2']));
             }
         }
     }
