@@ -239,7 +239,7 @@ class ControllerExtensionPaymentSveadirectbank extends SveaCommon
 
     private function responseCodes($err, $msg = "")
     {
-        $err = (phpversion()>= 5.3) ? $err = strstr($err, "(", true) : $err = mb_strstr($err, "(", true);
+        $err = (phpversion()>= 5.3) ? $err = strstr((string)$err, "(", true) : $err = mb_strstr($err, "(", true);
 
         $this->load->language('extension/payment/svea_directbank');
 

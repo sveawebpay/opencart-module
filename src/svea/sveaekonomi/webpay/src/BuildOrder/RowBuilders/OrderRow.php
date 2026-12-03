@@ -70,6 +70,11 @@ class OrderRow
     public $merchantData;
 
     /**
+     * @var string|null $rowType - Optional type of row name
+     */
+    public $rowType = null;
+
+    /**
      * Optional
      * @param string $articleNumberAsString
      * @return $this
