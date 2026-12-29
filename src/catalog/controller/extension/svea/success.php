@@ -62,7 +62,9 @@ class ControllerExtensionSveaSuccess extends Controller
                     $response['clientordernumber'] = str_replace(hash('crc32', HTTPS_SERVER), '', $response['clientordernumber']);
                 }
 
-                if (strtoupper($response['status']) != 'FINAL' || $hashOnOrder != $hash) {
+                $isGuessable = hash_equals(hash('sha512', (string)(int)$order_id), $hash);
+
+                if (strtoupper($response['status']) != 'FINAL' || $isGuessable || !hash_equals($hashOnOrder, $hash)) {
                     $this->response->redirect($this->url->link('extension/svea/checkout'));
                     return;
                 }
