@@ -246,14 +246,11 @@ class ControllerExtensionSveaPayment extends SveaCommon
             $country_code = 'SE';
         }
 
-        $cookie_name = (session_name()) ? session_name() : 'OCSESSID';
-        $cookie = isset($_COOKIE[$cookie_name]) ? $_COOKIE[$cookie_name] : null;
-
         $checkout_order_entry
             ->setCountryCode($country_code)
             ->setCurrency($currency)
             ->setCheckoutUri($this->url->link('extension/svea/checkout'))
-            ->setConfirmationUri($this->url->link('extension/svea/success' . '&order_id=' . $order_id . '&hash=' . hash('sha512', $order_id . $cookie)))
+            ->setConfirmationUri($this->url->link('extension/svea/success' . '&order_id=' . $order_id . '&hash=' . bin2hex(random_bytes(32))))
             ->setPushUri(str_replace('&amp;', '&', urldecode($this->url->link('extension/svea/push', array($this->paymentString . 'svea_order' => '{checkout.order.uri}')))))
             ->setTermsUri(str_replace('&amp;', '&', (urldecode($terms_uri))))
             ->setLocale($locale);
